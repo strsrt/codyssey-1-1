@@ -3,23 +3,28 @@
 const GITHUB_USERNAME = "strsrt";
 const CONTACT_EMAIL = "dktktkddhks@gmail.com";
 const GITHUB_REPO_LIMIT = 6;
+const FORMSPREE_ENDPOINT = "";
 
 const root = document.documentElement;
 const header = document.querySelector(".site-header");
 const themeToggle = document.querySelector(".theme-toggle");
 const menuToggle = document.querySelector(".menu-toggle");
 const navMenu = document.querySelector(".nav-menu");
+const projectFilters = document.querySelector("#project-filters");
 const projectStatus = document.querySelector("#project-status");
 const projectsGrid = document.querySelector("#projects-grid");
 const backToTop = document.querySelector("#back-to-top");
+const systemColorScheme = window.matchMedia("(prefers-color-scheme: dark)");
 
 const projectState = {
   status: "loading",
   repositories: [],
-  error: ""
+  error: "",
+  selectedLanguage: "all"
 };
 
 const formState = { errors: new Map() };
+let hasSavedThemePreference = false;
 
 function setTheme(theme) {
   root.dataset.theme = theme;
@@ -29,14 +34,23 @@ function setTheme(theme) {
 }
 
 try {
-  setTheme(localStorage.getItem("portfolio-theme") === "dark" ? "dark" : "light");
+  const savedTheme = localStorage.getItem("portfolio-theme");
+  hasSavedThemePreference = savedTheme === "light" || savedTheme === "dark";
+  setTheme(
+    hasSavedThemePreference
+      ? savedTheme
+      : systemColorScheme.matches
+        ? "dark"
+        : "light"
+  );
 } catch (error) {
   console.warn("테마 설정을 저장 공간에서 읽을 수 없습니다.", error);
-  setTheme("light");
+  setTheme(systemColorScheme.matches ? "dark" : "light");
 }
 
 themeToggle.addEventListener("click", () => {
   const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+  hasSavedThemePreference = true;
   setTheme(nextTheme);
   try {
     localStorage.setItem("portfolio-theme", nextTheme);
@@ -44,6 +58,26 @@ themeToggle.addEventListener("click", () => {
     console.warn("테마 설정을 저장할 수 없습니다.", error);
   }
 });
+
+systemColorScheme.addEventListener("change", (event) => {
+  if (!hasSavedThemePreference) {
+    setTheme(event.matches ? "dark" : "light");
+  }
+});
+
+const typingText = document.querySelector(".typing-text");
+const typingValue = typingText.textContent;
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  typingText.textContent = "";
+  let typedCharacterCount = 0;
+  const typingTimer = window.setInterval(() => {
+    typedCharacterCount += 1;
+    typingText.textContent = typingValue.slice(0, typedCharacterCount);
+    if (typedCharacterCount >= typingValue.length) {
+      window.clearInterval(typingTimer);
+    }
+  }, 180);
+}
 
 menuToggle.addEventListener("click", () => {
   const isOpen = menuToggle.classList.toggle("active");
@@ -106,13 +140,46 @@ function renderProjectStatus() {
   projectStatus.hidden = true;
 }
 
+function getRepositoryLanguage(repository) {
+  return repository.language || "기타";
+}
+
+function renderProjectFilters() {
+  projectFilters.replaceChildren();
+  projectFilters.hidden = projectState.status !== "success";
+  if (projectFilters.hidden) return;
+
+  const languages = [...new Set(projectState.repositories.map(getRepositoryLanguage))]
+    .sort((firstLanguage, secondLanguage) => firstLanguage.localeCompare(secondLanguage));
+  const options = ["all", ...languages];
+
+  options.forEach((language) => {
+    const button = document.createElement("button");
+    button.className = "filter-button";
+    button.type = "button";
+    button.dataset.language = language;
+    button.textContent = language === "all" ? "전체" : language;
+    button.setAttribute("aria-pressed", String(projectState.selectedLanguage === language));
+    projectFilters.append(button);
+  });
+}
+
+projectFilters.addEventListener("click", (event) => {
+  const button = event.target instanceof Element
+    ? event.target.closest("button[data-language]")
+    : null;
+  if (!button || !projectFilters.contains(button)) return;
+
+  projectState.selectedLanguage = button.dataset.language;
+  renderProjects();
+});
+
 function createProjectCard(repository, index) {
   const {
     name,
     description,
     html_url: htmlUrl,
-    homepage,
-    language
+    homepage
   } = repository;
   const repositoryUrl = safeExternalUrl(htmlUrl);
   const demoUrl = safeExternalUrl(homepage);
@@ -129,7 +196,7 @@ function createProjectCard(repository, index) {
       <h3>${escapeHTML(name)}</h3>
       <p>${escapeHTML(description || "프로젝트 설명이 아직 작성되지 않았습니다.")}</p>
       <div class="project-bottom">
-        <span class="project-language"><span class="language-dot" aria-hidden="true"></span>${escapeHTML(language || "기타")}</span>
+        <span class="project-language"><span class="language-dot" aria-hidden="true"></span>${escapeHTML(getRepositoryLanguage(repository))}</span>
         <div class="project-links">
           <a href="${escapeHTML(repositoryUrl)}" target="_blank" rel="noreferrer">Repository ↗</a>
           ${demoLink}
@@ -140,11 +207,25 @@ function createProjectCard(repository, index) {
 
 function renderProjects() {
   projectsGrid.replaceChildren();
+  renderProjectFilters();
   renderProjectStatus();
 
   if (projectState.status !== "success") return;
 
-  projectsGrid.innerHTML = projectState.repositories
+  const visibleRepositories = projectState.selectedLanguage === "all"
+    ? projectState.repositories
+    : projectState.repositories.filter(
+      (repository) => getRepositoryLanguage(repository) === projectState.selectedLanguage
+    );
+
+  if (visibleRepositories.length === 0) {
+    projectStatus.classList.add("is-empty");
+    projectStatus.hidden = false;
+    projectStatus.textContent = "선택한 언어의 프로젝트가 없습니다.";
+    return;
+  }
+
+  projectsGrid.innerHTML = visibleRepositories
     .map((repository, index) => createProjectCard(repository, index))
     .join("");
 }
@@ -179,6 +260,7 @@ async function loadProjects() {
 
     projectState.repositories = visibleRepositories;
     projectState.status = visibleRepositories.length ? "success" : "empty";
+    projectState.selectedLanguage = "all";
   } catch (error) {
     console.error("GitHub 프로젝트를 불러오지 못했습니다.", error);
     projectState.status = "error";
@@ -263,7 +345,7 @@ fields.forEach((field) => {
   });
 });
 
-form.addEventListener("submit", (event) => {
+form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const isValid = fields.map(validateField).every(Boolean);
   if (!isValid) {
@@ -273,12 +355,58 @@ form.addEventListener("submit", (event) => {
     return;
   }
 
+  let formspreeUrl;
+  try {
+    const endpoint = new URL(FORMSPREE_ENDPOINT);
+    if (endpoint.origin === "https://formspree.io" && /^\/f\/[^/]+$/.test(endpoint.pathname)) {
+      formspreeUrl = endpoint.href;
+    }
+  } catch {
+    formspreeUrl = "";
+  }
+
+  if (!formspreeUrl) {
+    feedback.textContent = "이메일 전송 서비스가 아직 설정되지 않았습니다. Formspree endpoint를 등록해 주세요.";
+    feedback.classList.remove("is-success");
+    return;
+  }
+
   const [name, email, message] = fields.map(({ input }) => input.value.trim());
-  const subject = encodeURIComponent(`[포트폴리오 문의] ${name}`);
-  const body = encodeURIComponent(`${message}\n\n회신 이메일: ${email}`);
-  feedback.textContent = "메일 앱에서 메시지를 확인하고 전송해 주세요.";
-  feedback.classList.add("is-success");
-  window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+  const submitButton = form.querySelector(".submit-button");
+  const originalButtonText = submitButton.textContent;
+  submitButton.disabled = true;
+  submitButton.textContent = "전송 중...";
+  feedback.textContent = "";
+  feedback.classList.remove("is-success");
+
+  try {
+    const response = await fetch(formspreeUrl, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ name, email, message })
+    });
+    if (!response.ok) {
+      throw new Error(`Formspree 요청 실패 (HTTP ${response.status})`);
+    }
+
+    form.reset();
+    formState.errors.clear();
+    fields.forEach(({ input, error }) => {
+      input.removeAttribute("aria-invalid");
+      error.textContent = "";
+    });
+    feedback.textContent = "메시지를 전송했습니다. 감사합니다.";
+    feedback.classList.add("is-success");
+  } catch (error) {
+    console.error("메시지를 전송하지 못했습니다.", error);
+    feedback.textContent = "메시지 전송에 실패했습니다. 네트워크와 Formspree 설정을 확인한 뒤 다시 시도해 주세요.";
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = originalButtonText;
+  }
 });
 
 document.querySelector("#current-year").textContent = String(new Date().getFullYear());
