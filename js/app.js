@@ -3,7 +3,7 @@
 const GITHUB_USERNAME = "strsrt";
 const CONTACT_EMAIL = "dktktkddhks@gmail.com";
 const GITHUB_REPO_LIMIT = 6;
-const FORMSPREE_ENDPOINT = "";
+
 
 const root = document.documentElement;
 const header = document.querySelector(".site-header");
