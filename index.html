@@ -9,8 +9,8 @@
     />
     <meta name="theme-color" content="#f7f7f2" />
     <title>Portfolio — Frontend Developer</title>
-    <link rel="stylesheet" href="css/style.css" />
-    <script src="js/script.js" defer></script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="js/app.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -163,7 +163,13 @@
             <p class="contact-intro">새로운 프로젝트나 재미있는 이야기가 있다면 편하게 연락해 주세요.</p>
             <a class="contact-email" href="mailto:dktktkddhks@gmail.com">dktktkddhks@gmail.com <span aria-hidden="true">↗</span></a>
           </div>
-          <form class="contact-form reveal" id="contact-form" novalidate>
+          <form
+            class="contact-form reveal"
+            id="contact-form"
+            action="https://formspree.io/f/maejlkak"
+            method="POST"
+            novalidate
+          >
             <div class="form-field">
               <label for="name">이름</label>
               <input id="name" name="name" type="text" autocomplete="name" placeholder="홍길동" required minlength="2" />

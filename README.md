@@ -18,6 +18,12 @@ GitHub 프로젝트는 `fetch()`로 불러오며, 요청 중·성공·오류·�
 
 ![포트폴리오 메인 화면](images/portfolio-preview.png)
 
+## Formspree 전송 테스트
+
+Formspree 제출 내역에서 테스트 폼이 접수되고 상태가 **전달**로 표시되는 것을 확인했습니다.
+
+![Formspree 테스트 제출 결과](images/formspree-test-result.png)
+
 ## 기술 및 프로젝트 구조
 
 - HTML5 시맨틱 요소, CSS Grid/Flexbox와 사용자 정의 속성, ES6+ JavaScript
@@ -28,11 +34,13 @@ GitHub 프로젝트는 `fetch()`로 불러오며, 요청 중·성공·오류·�
 codyssey-1-1/
 ├── index.html
 ├── css/
-│   └── style.css
+│   └── styles.css
 ├── js/
-│   └── script.js
+│   └── app.js
 ├── images/
-│   └── profile.svg
+│   ├── profile.svg
+│   ├── portfolio-preview.png
+│   └── formspree-test-result.png
 └── .github/
     └── workflows/
         └── pages.yml
@@ -43,10 +51,16 @@ codyssey-1-1/
 - **시맨틱 HTML:** `header`, `nav`, `main`, `section`, `article`, `footer`로 콘텐츠의 역할을 구분하고, 각 섹션에 제목을 연결했습니다. 폼 레이블은 `for`와 입력 요소 `id`를 일치시켰습니다.
 - **레이아웃:** 네비게이션과 버튼 행은 한 방향 정렬에 적합한 Flexbox를 사용합니다. 기술 및 프로젝트 카드 목록은 여러 열과 줄을 다루는 Grid를 사용하며, 프로젝트 카드는 `auto-fit`/`minmax()`로 너비에 따라 열 수가 바뀝니다.
 - **메뉴:** 클릭 이벤트 → `active` 클래스와 `aria-expanded` 갱신 → 모바일 내비게이션 표시/숨김. 앵커 링크와 `scroll-behavior: smooth`로 섹션 이동을 부드럽게 처리합니다.
+<<<<<<< HEAD
 - **테마:** 저장된 사용자 선택을 우선 적용하고, 저장된 선택이 없으면 `prefers-color-scheme`으로 시스템 테마를 감지합니다. 시스템 테마가 바뀌면 화면을 갱신하며, 수동 선택 후에는 그 선택을 유지합니다.
 - **프로젝트 API:** `fetch`/`async`/`await`로 저장소를 요청합니다. `loading`, `success`, `error`, `empty` 상태를 바꾸고 `renderProjects()`에서 해당 UI를 그립니다. 언어 버튼은 `array.filter()`로 프로젝트를 필터링하며, 오류 상태의 다시 시도 버튼은 요청을 재실행합니다.
 - **타이핑 효과:** Hero의 개발자 문구를 한 글자씩 표시합니다. 모션 감소 설정에서는 애니메이션을 생략합니다.
 - **폼:** `input`/`submit` 이벤트 → 검증 오류 상태 갱신 → 입력별 오류 메시지와 `aria-invalid` 렌더링. 유효한 폼은 Formspree에 비동기로 전송하며, 전송 중·성공·실패 상태를 화면에 표시합니다.
+=======
+- **테마:** 클릭 이벤트 → `data-theme` 상태 변경 및 `localStorage` 저장 → CSS 변수 기반 화면 색상 갱신.
+- **프로젝트 API:** `fetch`/`async`/`await`로 저장소를 요청합니다. `loading`, `success`, `error`, `empty` 상태를 바꾸고 `renderProjects()`에서 해당 UI를 그립니다. 오류 상태의 다시 시도 버튼은 요청을 재실행합니다.
+- **폼:** `input`/`submit` 이벤트 → 검증 및 전송 상태 갱신 → 입력별 오류, 전송 중, 성공/실패 메시지를 표시합니다. 유효한 폼은 Formspree(`https://formspree.io/f/maejlkak`)로 비동기 전송합니다.
+>>>>>>> 5cad666 (feat: Formspree 연동 결과 추가)
 - **스크롤:** 60px 이상이면 헤더 스타일을 바꾸고, 300px 이상이면 맨 위 버튼을 표시합니다. 스크롤 등장 애니메이션은 `IntersectionObserver` 임계값 0.2를 사용합니다.
 
 ## JavaScript 학습 포인트
@@ -55,7 +69,7 @@ codyssey-1-1/
 - 화살표 함수는 짧은 콜백을 표현하고, 구조분해 할당은 저장소 객체와 폼 필드에서 필요한 값을 꺼냅니다.
 - `filter()`는 fork/보관된 저장소를 제외하고, `map()`은 각 저장소를 카드 HTML로 변환합니다. `forEach()`는 여러 메뉴와 폼 입력에 이벤트를 연결합니다.
 - `fetch()`가 반환하는 Promise를 `async`/`await`와 `try`/`catch`로 처리해 성공과 오류를 구분합니다.
-- 코드 흐름은 이벤트 → 상태 객체(`projectState`, `formState`) 변경 → `renderProjects()` 또는 입력 오류 DOM 갱신 순서입니다. React의 state 변경 후 render가 다시 실행되는 흐름을 작은 DOM 예제로 볼 수 있습니다.
+- 코드 흐름은 이벤트 → 상태 객체(`projectState`, `formState`) 변경 → `renderProjects()` 또는 폼 상태 메시지와 입력 오류 DOM 갱신 순서입니다. React의 state 변경 후 render가 다시 실행되는 흐름을 작은 DOM 예제로 볼 수 있습니다.
 
 ## 구조와 코드 작성 기준
 
@@ -99,7 +113,11 @@ Flexbox는 한 방향 정렬에, Grid는 행과 열을 함께 배치하는 데 �
 
 ## 개인 정보 설정
 
+<<<<<<< HEAD
 `js/script.js` 상단의 `GITHUB_USERNAME`, `CONTACT_EMAIL`을 변경하면 됩니다. Formspree를 통한 실제 전송을 활성화하려면 같은 파일의 `FORMSPREE_ENDPOINT`에 Formspree에서 발급한 endpoint를 설정해야 합니다. endpoint가 비어 있으면 폼은 설정 오류를 표시하고 성공으로 처리하지 않습니다.
+=======
+`js/app.js` 상단의 `GITHUB_USERNAME`, `CONTACT_EMAIL`을 변경하면 됩니다. Formspree 폼 엔드포인트는 `index.html`의 문의 폼 `action` 속성에서 변경할 수 있습니다. 현재 값은 이 저장소 소유자의 공개 저장소와 연락처입니다.
+>>>>>>> 5cad666 (feat: Formspree 연동 결과 추가)
 
 ## 로컬 개발
 
@@ -113,6 +131,8 @@ Flexbox는 한 방향 정렬에, Grid는 행과 열을 함께 배치하는 데 �
 - 기본 스타일은 모바일 우선으로 작성했습니다.
 - 768px 이상: 태블릿/넓은 화면용 내비게이션과 2열 레이아웃
 - 1024px 이상: 데스크톱 컨테이너와 다열 카드 레이아웃
+- **성능 최적화:** 작은 화면의 기본 CSS를 먼저 적용하고 필요한 화면에서만 미디어 쿼리로 확장하므로, 모바일에서 불필요한 데스크톱 레이아웃 규칙을 먼저 적용하지 않습니다.
+- **진입점 단순화:** 기본 레이아웃을 한 곳에서 정의한 뒤 `min-width` 기준으로 변경점만 덧붙여, 화면 크기별 중복 규칙과 유지보수 부담을 줄입니다.
 
 ## GitHub 저장소 및 Pages 배포
 

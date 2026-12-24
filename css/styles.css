@@ -154,6 +154,8 @@ h1, h2, h3, p { margin-top: 0; }
 .submit-button:disabled { cursor: wait; opacity: .7; }
 .form-feedback { min-height: 1.5em; margin: -6px 0 0; color: var(--muted); font-size: .78rem; }
 .form-feedback.is-success { color: #668414; }
+.form-feedback.is-error { color: #c54d3d; }
+.submit-button:disabled { cursor: wait; opacity: .7; }
 .site-footer { padding: 22px 0; border-top: 1px solid var(--line); }
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 13px 20px; }
 .footer-inner p { width: 100%; margin: 0; color: var(--muted); font-size: .72rem; }

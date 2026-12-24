@@ -23,8 +23,12 @@ const projectState = {
   selectedLanguage: "all"
 };
 
+<<<<<<< HEAD:js/script.js
 const formState = { errors: new Map() };
 let hasSavedThemePreference = false;
+=======
+const formState = { errors: new Map(), status: "idle" };
+>>>>>>> 5cad666 (feat: Formspree 연동 결과 추가):js/app.js
 
 function setTheme(theme) {
   root.dataset.theme = theme;
@@ -337,11 +341,16 @@ function validateField(field) {
   return !message;
 }
 
+const submitButton = form.querySelector('button[type="submit"]');
+const submitButtonLabel = submitButton.textContent;
+
 fields.forEach((field) => {
   field.input.addEventListener("input", () => {
     if (field.input.hasAttribute("aria-invalid")) validateField(field);
     feedback.textContent = "";
     feedback.classList.remove("is-success");
+    feedback.classList.remove("is-error");
+    formState.status = "idle";
   });
 });
 
@@ -349,12 +358,15 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const isValid = fields.map(validateField).every(Boolean);
   if (!isValid) {
+    formState.status = "invalid";
     feedback.textContent = "입력 내용을 확인해 주세요.";
     feedback.classList.remove("is-success");
+    feedback.classList.remove("is-error");
     fields.find((field) => formState.errors.has(field.input.name))?.input.focus();
     return;
   }
 
+<<<<<<< HEAD:js/script.js
   let formspreeUrl;
   try {
     const endpoint = new URL(FORMSPREE_ENDPOINT);
@@ -392,12 +404,36 @@ form.addEventListener("submit", async (event) => {
       throw new Error(`Formspree 요청 실패 (HTTP ${response.status})`);
     }
 
+=======
+  formState.status = "sending";
+  submitButton.disabled = true;
+  submitButton.textContent = "전송 중...";
+  feedback.textContent = "문의 내용을 전송하고 있습니다.";
+  feedback.classList.remove("is-success", "is-error");
+
+  try {
+    const response = await fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: { Accept: "application/json" }
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      const details = Array.isArray(result.errors)
+        ? result.errors.map(({ message: errorMessage }) => errorMessage).join(" ")
+        : "";
+      throw new Error(details || `전송에 실패했습니다. (HTTP ${response.status})`);
+    }
+
+    formState.status = "success";
+>>>>>>> 5cad666 (feat: Formspree 연동 결과 추가):js/app.js
     form.reset();
     formState.errors.clear();
     fields.forEach(({ input, error }) => {
       input.removeAttribute("aria-invalid");
       error.textContent = "";
     });
+<<<<<<< HEAD:js/script.js
     feedback.textContent = "메시지를 전송했습니다. 감사합니다.";
     feedback.classList.add("is-success");
   } catch (error) {
@@ -406,6 +442,20 @@ form.addEventListener("submit", async (event) => {
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = originalButtonText;
+=======
+    feedback.textContent = "문의가 전송되었습니다. 연락 주셔서 감사합니다.";
+    feedback.classList.add("is-success");
+  } catch (error) {
+    console.error("문의 메일을 전송하지 못했습니다.", error);
+    formState.status = "error";
+    feedback.textContent = error instanceof Error
+      ? `전송에 실패했습니다. ${error.message} 잠시 후 다시 시도해 주세요.`
+      : "문의 전송에 실패했습니다. 네트워크를 확인하고 다시 시도해 주세요.";
+    feedback.classList.add("is-error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = submitButtonLabel;
+>>>>>>> 5cad666 (feat: Formspree 연동 결과 추가):js/app.js
   }
 });
 
