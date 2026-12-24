@@ -27,11 +27,15 @@ const FORMSPREE_ENDPOINT = "https://formspree.io/f/maejlkak";
 const formState = { errors: new Map(), status: "idle" };
 let hasSavedThemePreference = false;
 
-function setTheme(theme) {
-  root.dataset.theme = theme;
-  const isDark = theme === "dark";
+function updateThemeControls(isDark) {
   themeToggle.setAttribute("aria-label", isDark ? "라이트 모드 켜기" : "다크 모드 켜기");
   document.querySelector('meta[name="theme-color"]').content = isDark ? "#171a17" : "#f7f7f2";
+}
+
+function setTheme(theme) {
+  const isDark = theme === "dark";
+  root.classList.toggle("dark-mode", isDark);
+  updateThemeControls(isDark);
 }
 
 try {
@@ -50,9 +54,10 @@ try {
 }
 
 themeToggle.addEventListener("click", () => {
-  const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+  const isDark = root.classList.toggle("dark-mode");
+  const nextTheme = isDark ? "dark" : "light";
+  updateThemeControls(isDark);
   hasSavedThemePreference = true;
-  setTheme(nextTheme);
   try {
     localStorage.setItem("portfolio-theme", nextTheme);
   } catch (error) {

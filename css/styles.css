@@ -17,7 +17,7 @@
   --section-space: 4.75rem;
 }
 
-[data-theme="dark"] {
+.dark-mode {
   color-scheme: dark;
   --paper: #171a17;
   --surface: #20241f;
@@ -56,8 +56,8 @@ button { color: inherit; }
 .nav-menu > a:hover, .text-link:hover, .footer-links a:hover { color: #819e20; }
 .theme-toggle { width: 40px; height: 40px; margin-top: 13px; border-radius: 50%; }
 .theme-toggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.icon-moon, [data-theme="dark"] .icon-sun { display: none; }
-[data-theme="dark"] .icon-moon { display: block; }
+.icon-moon, .dark-mode .icon-sun { display: none; }
+.dark-mode .icon-moon { display: block; }
 .hero { position: relative; display: grid; gap: 28px; align-items: center; padding-top: 72px; padding-bottom: 92px; }
 .hero-copy { position: relative; z-index: 1; }
 .eyebrow { margin: 0 0 18px; color: var(--muted); font: 500 .71rem/1.4 "Courier New", monospace; letter-spacing: .12em; }
